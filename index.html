@@ -79,14 +79,50 @@ h2{font-size:1.1rem;margin:22px 0 8px;color:#231f1c}
 .sky-section{
   position:relative;
   background:linear-gradient(180deg, #9adfff 0%, #c9f0ff 68%, #daf5d7 100%);
-  padding:28px 16px 0;
+  padding:24px 16px 0;
 }
 
-/* Zářivé sluníčko s paprsky */
+/* Počasí widget vlevo */
+.weather-widget{
+  position:absolute;
+  top:16px;
+  left:16px;
+  background:rgba(255, 255, 255, 0.85);
+  border:2px solid #2b2623;
+  border-radius:14px;
+  padding:8px 12px;
+  font-size:0.85rem;
+  z-index:2;
+  box-shadow:0 2px 0 rgba(43, 38, 35, 0.1);
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.cloud-icon{
+  width:32px;
+  height:20px;
+  background:#fff;
+  border:2px solid #2b2623;
+  border-radius:20px;
+  position:relative;
+}
+.cloud-icon::after{
+  content:'';
+  position:absolute;
+  bottom:6px;
+  left:6px;
+  width:16px;
+  height:16px;
+  background:#fff;
+  border-radius:50%;
+  border-top:2px solid #2b2623;
+}
+
+/* Zářivé sluníčko vpravo */
 .sun-wrap{
   position:absolute;
   top:16px;
-  right:18px;
+  right:16px;
   width:64px;
   height:64px;
   display:flex;
@@ -107,12 +143,12 @@ h2{font-size:1.1rem;margin:22px 0 8px;color:#231f1c}
 }
 .sun-core{
   position:relative;
-  width:42px;
-  height:42px;
+  width:40px;
+  height:40px;
   background:radial-gradient(circle at 35% 35%, #fffbd1 0%, #ffd84d 55%, #ff9d1c 100%);
   border:2.5px solid #2b2623;
   border-radius:50%;
-  box-shadow:0 0 18px 6px rgba(255, 212, 61, 0.65);
+  box-shadow:0 0 14px 4px rgba(255, 212, 61, 0.6);
 }
 @keyframes spin{
   from{transform:rotate(0deg)}
@@ -122,7 +158,7 @@ h2{font-size:1.1rem;margin:22px 0 8px;color:#231f1c}
 .house{
   position:relative;
   width:min(94%,350px);
-  margin:22px auto 0;
+  margin:24px auto 0;
   z-index:2;
 }
 .roof-wrapper{
@@ -329,10 +365,19 @@ nav a.on{color:#c8462c;background:#fff3cf;box-shadow:inset 0 4px 0 #c8462c}
 
 <div class="scene-wrap">
   <div class="sky-section">
+    <div class="weather-widget">
+      <div class="cloud-icon"></div>
+      <div>
+        <strong>Praha</strong><br>
+        <span>14 °C</span>
+      </div>
+    </div>
+
     <div class="sun-wrap">
       <div class="sun-rays"></div>
       <div class="sun-core"></div>
     </div>
+    
     <div class="house">
       <div class="roof-wrapper">
         <div class="roof-ridge"></div>
@@ -357,6 +402,8 @@ nav a.on{color:#c8462c;background:#fff3cf;box-shadow:inset 0 4px 0 #c8462c}
   </div>
 </div>
 </section>
+
+<!-- Následují existující sekce pro Sklep a Úkoly -->
 
 <section class="tab" id="sklep">
 <h2>Kotelna</h2>
