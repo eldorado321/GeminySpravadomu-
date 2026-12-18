@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Správa domu - demo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#f4faec;
+  color:#24211e;
+  font:16px/1.45 system-ui,-apple-system,sans-serif;
+  padding-bottom:84px
+}
+main{max-width:560px;margin:0 auto;padding:18px 16px}
+h1{font-size:1.7rem;margin:6px 0 0;letter-spacing:-.02em;color:#231f1c}
+h2{font-size:1.1rem;margin:22px 0 8px;color:#231f1c}
+.m{color:#5c5852;font-size:.9rem}
+.b{
+  background:#fff8dc;
+  border:2px solid #e3c86b;
+  border-radius:14px;
+  padding:10px 12px;
+  margin:12px 0;
+  font-size:.9rem;
+  color:#433714
+}
+.tab{display:none}.tab.on{display:block}
+.sumc{
+  background:#fffdf7;
+  border:2px solid #2b2623;
+  border-radius:18px;
+  padding:14px 16px;
+  margin:12px 0;
+  box-shadow:0 4px 0 rgba(43,38,35,.12)
+}
+.sumc b{font-size:1.15rem}
+.track{height:10px;background:#e6e0cf;border-radius:99px;margin-top:10px;overflow:hidden;border:1.5px solid #2b2623}
+.fill{height:100%;background:#4aa638;border-radius:99px}
+.leg{font-size:.82rem;color:#4a4640;margin:8px 2px 6px}
+
+/* 2D scéna s oblohou a sluncem */
+.yard{
+  position:relative;
+  margin-top:8px;
+  border:2.5px solid #2b2623;
+  border-radius:24px;
+  overflow:hidden;
+  background:linear-gradient(180deg,#d8f1ff 0%,#eef8ff 65%,#8fd14f 65%,#74bc38 100%);
+  padding:24px 16px 20px;
+}
+.sun{
+  position:absolute;
+  top:20px;
+  right:24px;
+  width:50px;
+  height:50px;
+  background:radial-gradient(circle at 35% 35%,#fff5a0,#ffca3d);
+  border:2.5px solid #2b2623;
+  border-radius:50%;
+  box-shadow:0 0 0 6px rgba(255,202,61,0.3);
+}
+.house-wrap{
+  position:relative;
+  max-width:340px;
+  margin:0 auto;
+}
+.chimney{
+  position:relative;
+  width:44px;
+  height:36px;
+  margin-left:auto;
+  margin-right:48px;
+  margin-bottom:-6px;
+  background:linear-gradient(180deg,#fff2a6,#ebd068);
+  border:3px solid #2b2623;
+  border-bottom:0;
+  border-radius:4px 4px 0 0;
+  z-index:0;
+}
+.chimney::before{
+  content:"";
+  position:absolute;
+  left:-5px;
+  top:-7px;
+  right:-5px;
+  height:10px;
+  background:#b8bec4;
+  border:3px solid #2b2623;
+  border-radius:4px;
+}
+.chimney::after{
+  content:"☁";
+  position:absolute;
+  right:-6px;
+  top:-30px;
+  font-size:1.35rem;
+  color:#b0bcc6;
+}
+.roof{
+  position:relative;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(95,22,12,.18) 0 2px,
+      transparent 2px 26px
+    ),
+    repeating-linear-gradient(
+      180deg,
+      #dc5336 0 16px,
+      #c24127 16px 18px
+    );
+  border:3px solid #2b2623;
+  border-radius:16px 16px 0 0;
+  padding:8px 12px;
+  box-shadow:0 3px 0 #8a2917;
+  z-index:1;
+}
+.attic-win{
+  width:28px;
+  height:34px;
+  margin:2px auto;
+  background:linear-gradient(180deg,#7ed4ff,#49a8e8);
+  border:2.5px solid #2b2623;
+  border-radius:14px 14px 2px 2px;
+  box-shadow:inset 0 0 0 2px #fff8dc;
+}
+.wall{
+  background:linear-gradient(180deg,#fff2a8 0%,#f7dc79 100%);
+  border-left:3px solid #2b2623;
+  border-right:3px solid #2b2623;
+  border-bottom:3px solid #2b2623;
+  border-radius:0 0 12px 12px;
+  padding:8px 12px 12px;
+}
+.fcap{
+  color:#3c3226;
+  font-size:.78rem;
+  font-weight:800;
+  margin:6px 0 4px;
+  text-transform:uppercase;
+  letter-spacing:.03em;
+}
+.fl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+
+/* Okno / byt */
+.w{
+  position:relative;
+  border:2.5px solid #2b2623;
+  border-radius:6px;
+  background:linear-gradient(180deg,#fff6b3 0%,#ffd76b 65%,#f2b84b 100%);
+  color:#2b2115;
+  font:inherit;
+  min-height:68px;
+  padding:6px 4px;
+  cursor:pointer;
+  box-shadow:inset 0 0 0 2px #fffdf2, 0 3px 0 rgba(43,38,35,.15);
+  overflow:hidden;
+  transition:transform .12s ease;
+}
+.w:active{transform:translateY(2px)}
+.w b{display:block;font-size:1.02rem;font-weight:800}
+.w span{
+  display:block;
+  font-size:.7rem;
+  font-weight:600;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  padding:0 3px
+}
+.w.free{
+  background:linear-gradient(180deg,#9ad7f5 0%,#63b4e0 100%);
+  color:#132938;
+  box-shadow:inset 0 0 0 2px #e8f7ff, 0 3px 0 rgba(43,38,35,.15);
+}
+.w.bad{
+  background:linear-gradient(180deg,#ff9c8a 0%,#eb644e 100%);
+  color:#380d07;
+  box-shadow:inset 0 0 0 2px #ffe8e3, 0 3px 0 rgba(43,38,35,.18);
+}
+.w.boil{
+  background:linear-gradient(180deg,#d7e3ec 0%,#afc3d4 100%);
+  color:#192734;
+  box-shadow:inset 0 0 0 2px #f4f9fc, 0 3px 0 rgba(43,38,35,.15);
+}
+
+.entry{
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  gap:12px;
+  margin-top:10px;
+}
+.door{
+  width:64px;
+  height:58px;
+  background:linear-gradient(180deg,#b97a4b,#94592f);
+  border:2.5px solid #2b2623;
+  border-radius:6px 6px 0 0;
+  color:#fff8ee;
+  font-size:.75rem;
+  font-weight:700;
+  text-align:center;
+  padding-top:20px;
+  box-shadow:inset 0 0 0 2px #cf9365;
+}
+.cellar{
+  background:linear-gradient(180deg,#e9c866,#d3af4b);
+  border:3px solid #2b2623;
+  border-radius:8px;
+  padding:6px 12px 10px;
+  margin-top:10px;
+}
+.sub{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+.card{
+  background:#fffdf7;
+  border:2px solid #2b2623;
+  border-radius:14px;
+  padding:12px 14px;
+  margin:8px 0;
+  box-shadow:0 3px 0 rgba(43,38,35,.1)
+}
+.card b{display:block}
+.k{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #e3ddd0}
+.k:first-child{border-top:0}
+.t{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #e3ddd0}
+.t input{width:22px;height:22px}
+.add{display:flex;gap:8px;margin-top:10px}
+.add input{flex:1;font:inherit;padding:10px;border:2px solid #2b2623;border-radius:10px;min-width:0;background:#fff}
+.p{font:inherit;font-weight:700;background:#c8462c;color:#fff;border:2px solid #2b2623;border-radius:10px;padding:10px 14px;cursor:pointer}
+.p2{font:inherit;font-weight:700;background:#fffdf7;color:#2b2623;border:2px solid #2b2623;border-radius:10px;padding:10px 14px;cursor:pointer}
+.paid{font:inherit;font-weight:700;background:#dff2e8;color:#17623f;border:2px solid #17623f;border-radius:10px;padding:8px 12px;cursor:pointer}
+.unp{font:inherit;font-weight:700;background:#fde3de;color:#8a2417;border:2px solid #8a2417;border-radius:10px;padding:8px 12px;cursor:pointer}
+.bar{display:flex;gap:8px;margin-top:14px}
+.fld{margin:8px 0}.fld label{display:block;font-size:.85rem;color:#5c5852;font-weight:600}
+.fld input{width:100%;font:inherit;padding:10px;border:2px solid #2b2623;border-radius:10px;background:#fff}
+.chk{display:flex;gap:10px;align-items:center;margin:12px 0}.chk input{width:22px;height:22px}
+nav{
+  position:fixed;
+  left:0;
+  right:0;
+  bottom:0;
+  z-index:5;
+  display:flex;
+  background:#fffdf7;
+  border-top:2.5px solid #2b2623
+}
+nav a{flex:1;text-align:center;padding:14px 4px;color:#5c5852;text-decoration:none;font-weight:800}
+nav a.on{color:#c8462c;background:#fff3cf;box-shadow:inset 0 4px 0 #c8462c}
+#sh{position:fixed;inset:0;z-index:10;background:rgba(28,24,20,.55);display:none;align-items:flex-end}
+#sh.on{display:flex}
+#shc{
+  background:#fffdf7;
+  width:100%;
+  max-width:560px;
+  margin:0 auto;
+  border-radius:20px 20px 0 0;
+  border-top:3px solid #2b2623;
+  padding:16px 16px 28px;
+  max-height:90vh;
+  overflow:auto
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Správa domu</h1>
+<div class="m">Ukázková verze</div>
+<div class="b">Všechny údaje jsou vymyšlené. Žádná skutečná data sem nezadávej, tato verze nemá přihlášení ani zabezpečení.</div>
+
+<section class="tab on" id="dum">
+<div class="sumc" id="sum"></div>
+<div class="leg">Žlutá okna: nájem v pořádku. Červená: nedoplatek. Modrá: volný byt. Klepni na okno.</div>
+<div class="yard">
+  <div class="sun"></div>
+  <div class="house-wrap">
+    <div class="chimney"></div>
+    <div class="roof">
+      <div class="attic-win"></div>
+    </div>
+    <div class="wall">
+      <div class="fcap">3. patro</div><div class="fl" id="fl3"></div>
+      <div class="fcap">2. patro</div><div class="fl" id="fl2"></div>
+      <div class="fcap">1. patro</div><div class="fl" id="fl1"></div>
+      <div class="entry">
+        <div class="door">vchod</div>
+      </div>
+    </div>
+    <div class="cellar">
+      <div class="fcap">Suterén</div>
+      <div class="sub" id="sub"></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="tab" id="sklep">
+<h2>Kotelna</h2>
+<div class="card"><b>Tepelné čerpadlo</b>
+<div class="k"><span>Poslední revize</span><span>12. 3. 2026</span></div>
+<div class="k"><span>Příští revize</span><span>do 12. 3. 2027</span></div></div>
+<h2>Sklepní kóje</h2>
+<div class="m">Názvy a počet kójí změníš v úpravě příslušného bytu.</div>
+<div id="cells"></div>
+</section>
+
+<section class="tab" id="ukoly">
+<h2>Úkoly a závady</h2>
+<div class="card" id="tasks"></div>
+<div class="add"><input id="ti" placeholder="Nový úkol nebo závada"><button class="p" id="tb">Přidat</button></div>
+<div class="m" style="margin-top:8px">Úkoly se uloží jen v tomto telefonu.</div>
+</section>
+</main>
+
+<div id="sh"><div id="shc"></div></div>
+<nav><a href="#dum" id="n-dum">Dům</a><a href="#sklep" id="n-sklep">Sklep</a><a href="#ukoly" id="n-ukoly">Úkoly</a></nav>
+
+<script>
+function $(i){return document.getElementById(i)}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+function kc(n){return Number(n).toLocaleString("cs-CZ")+" Kč"}
+
+var MN=["leden","únor","březen","duben","květen","červen","červenec","srpen","září","říjen","listopad","prosinec"];
+function months(){
+  var now=new Date(),out=[];
+  for(var i=5;i>=0;i--){
+    var d=new Date(now.getFullYear(),now.getMonth()-i,1);
+    var m=d.getMonth()+1;
+    out.push({key:d.getFullYear()+"-"+(m<10?"0"+m:m),label:MN[d.getMonth()]+" "+d.getFullYear()});
+  }
+  return out;
+}
+function curKey(){var n=new Date(),m=n.getMonth()+1;return n.getFullYear()+"-"+(m<10?"0"+m:m)}
+function isDue(key){return key<curKey()||(key===curKey()&&new Date().getDate()>5)}
+function unpaid(f){
+  if(f.free)return [];
+  return months().filter(function(x){return isDue(x.key)&&!f.paid[x.key]});
+}
+function owed(f){return unpaid(f).length*f.rent}
+
+var KEY="sd-flats-3";
+var names=["Novák","Svobodová","Dvořák","Černý","Procházková","Kučera","Veselý","Horáková","Marek","Benešová"];
+var ids=["1.1","1.2","1.3","2.1","2.2","2.3","3.1","3.2","3.3","S"];
+function fresh(){
+  var ms=months();
+  return ids.map(function(id,i){
+    var free=id==="2.3",paid={},c=["Kóje "+(i*2+1)];
+    if(i%3===0)c.push("Kóje "+(i*2+2));
+    ms.forEach(function(x,j){
+      var late=id==="1.2"&&j>=ms.length-2;
+      if(!late)paid[x.key]=true;
+    });
+    return {id:id,label:id==="S"?"Sušárna":"Byt "+id,free:free,
+      tenant:free?"":names[i],phone:free?"":"+420 000 000 000",
+      rent:9000+i*600,dep:18000+i*1200,paid:paid,cells:c};
+  });
+}
+var flats=null;
+try{flats=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!Array.isArray(flats)||flats.length!==10)flats=fresh();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(flats))}catch(e){}}
+
+function win(f){
+  var bad=owed(f)>0;
+  var b=el("button","w"+(f.free?" free":"")+(bad?" bad":""));
+  b.appendChild(el("b","",f.id));
+  b.appendChild(el("span","",f.free?"volné":(f.tenant||"obsazeno")));
+  b.onclick=function(){showFlat(f)};
+  return b;
+}
+function renderSum(){
+  var s=$("sum");s.innerHTML="";
+  var ck=curKey(),total=0,got=0;
+  flats.forEach(function(f){if(!f.free){total+=f.rent;if(f.paid[ck])got+=f.rent}});
+  var debt=0;flats.forEach(function(f){debt+=owed(f)});
+  var n=new Date();
+  s.appendChild(el("div","m","Nájem za "+MN[n.getMonth()]));
+  s.appendChild(el("b","",kc(got)+" z "+kc(total)));
+  var tr=el("div","track"),fi=el("div","fill");
+  fi.style.width=(total?Math.round(got/total*100):0)+"%";
+  tr.appendChild(fi);s.appendChild(tr);
+  s.appendChild(el("div","m","Nedoplatky celkem: "+kc(debt)));
+}
+function renderAll(){
+  ["fl3","fl2","fl1","sub","cells"].forEach(function(i){$(i).innerHTML=""});
+  flats.forEach(function(f){
+    if(f.id==="S")return;
+    $("fl"+f.id.charAt(0)).appendChild(win(f));
+  });
+  $("sub").appendChild(win(flats[9]));
+  var bo=el("button","w boil");bo.appendChild(el("b","","Kotelna"));bo.appendChild(el("span","","tepelné čerpadlo"));
+  bo.onclick=showBoiler;$("sub").appendChild(bo);
+  flats.forEach(function(f){f.cells.forEach(function(c){
+    var d=el("div","card");d.appendChild(el("b","",c));
+    d.appendChild(el("span","m","patří k: "+f.label));$("cells").appendChild(d);
+  })});
+  renderSum();
+}
+
+function openSh(){$("sh").classList.add("on")}
+function closeSh(){$("sh").classList.remove("on")}
+$("sh").onclick=function(e){if(e.target===this)closeSh()};
+function row(a,b){var d=el("div","k");d.appendChild(el("span","m",a));d.appendChild(el("span","",b));return d}
+
+function showFlat(f){
+  var s=$("shc");s.innerHTML="";
+  var od=owed(f);
+  s.appendChild(el("h2","",f.label+(f.free?" (volné)":od>0?" (nedoplatek)":" (v pořádku)")));
+  s.appendChild(row("Nájemník",f.free?"nikdo":f.tenant||"–"));
+  s.appendChild(row("Telefon",f.free?"–":f.phone||"–"));
+  s.appendChild(row("Nájemné",f.free?"–":kc(f.rent)));
+  s.appendChild(row("Kauce",f.free?"–":kc(f.dep)));
+  s.appendChild(row("Nedoplatek",od>0?kc(od):"žádný"));
+  s.appendChild(row("Sklepní kóje",f.cells.length?f.cells.join(", "):"žádné"));
+  s.appendChild(el("h2","","Platby"));
+  if(f.free){
+    s.appendChild(el("div","m","Byt je volný, platby se nevedou."));
+  }else{
+    months().slice().reverse().forEach(function(x){
+      var d=el("div","k");
+      d.appendChild(el("span","",x.label));
+      var ok=!!f.paid[x.key];
+      var b=el("button",ok?"paid":"unp",ok?"Zaplaceno":"Nezaplaceno");
+      b.onclick=function(){
+        var y=$("shc").scrollTop;
+        f.paid[x.key]=!ok;save();renderAll();showFlat(f);
+        $("shc").scrollTop=y;
+      };
+      d.appendChild(b);s.appendChild(d);
+    });
+    s.appendChild(el("div","m","Klepnutím změníš stav měsíce."));
+  }
+  var bar=el("div","bar");
+  var ed=el("button","p","Upravit");ed.onclick=function(){editFlat(f)};
+  var cx=el("button","p2","Zavřít");cx.onclick=closeSh;
+  bar.appendChild(ed);bar.appendChild(cx);s.appendChild(bar);
+  openSh();
+}
+
+function field(text,type,val){
+  var w=el("div","fld");w.appendChild(el("label","",text));
+  var i=document.createElement("input");i.type=type;i.value=val;
+  w.appendChild(i);w.i=i;return w;
+}
+function editFlat(f){
+  var s=$("shc");s.innerHTML="";
+  s.appendChild(el("h2","",f.label+" - úprava"));
+  var t=field("Jméno nájemníka","text",f.tenant);
+  var p=field("Telefon","tel",f.phone);
+  var r=field("Nájemné (Kč)","number",f.rent);
+  var d=field("Kauce (Kč)","number",f.dep);
+  [t,p,r,d].forEach(function(x){s.appendChild(x)});
+  var fw=el("label","chk");
+  var fc=document.createElement("input");fc.type="checkbox";fc.checked=f.free;
+  fw.appendChild(fc);fw.appendChild(el("span","","Byt je volný"));s.appendChild(fw);
+  s.appendChild(el("div","m","Když vyplníš jméno nájemníka, byt se sám označí jako obsazený."));
+  s.appendChild(el("h2","","Sklepní kóje"));
+  var box=el("div","");s.appendChild(box);
+  var cells=f.cells.slice();
+  function drawCells(){
+    box.innerHTML="";
+    cells.forEach(function(c,i){
+      var w=el("div","add");
+      var inp=document.createElement("input");inp.value=c;
+      inp.oninput=function(){cells[i]=inp.value};
+      var x=el("button","p2","Smazat");
+      x.onclick=function(){cells.splice(i,1);drawCells()};
+      w.appendChild(inp);w.appendChild(x);box.appendChild(w);
+    });
+  }
+  drawCells();
+  var add=el("button","p2","Přidat kóji");
+  add.style.marginTop="10px";
+  add.onclick=function(){cells.push("Nová kóje");drawCells()};
+  s.appendChild(add);
+  var bar=el("div","bar");
+  var ok=el("button","p","Uložit");
+  ok.onclick=function(){
+    var wasFree=f.free;
+    f.tenant=t.i.value.trim();f.phone=p.i.value;
+    f.rent=Number(r.i.value)||0;f.dep=Number(d.i.value)||0;
+    f.free=fc.checked&&f.tenant==="";
+    if(wasFree&&!f.free){
+      f.paid={};
+      months().forEach(function(x){if(x.key<curKey())f.paid[x.key]=true});
+    }
+    f.cells=cells.filter(function(c){return c.trim()!==""});
+    save();renderAll();showFlat(f);
+  };
+  var no=el("button","p2","Zrušit");no.onclick=function(){showFlat(f};
+  bar.appendChild(ok);bar.appendChild(no);s.appendChild(bar);
+}
+
+function showBoiler(){
+  var s=$("shc");s.innerHTML="";
+  s.appendChild(el("h2","","Kotelna"));
+  s.appendChild(row("Zařízení","Tepelné čerpadlo"));
+  s.appendChild(row("Poslední revize","12. 3. 2026"));
+  s.appendChild(row("Příští revize","do 12. 3. 2027"));
+  s.appendChild(row("Servisní firma","Fiktivní servis s.r.o."));
+  var bar=el("div","bar");var cx=el("button","p2","Zavřít");cx.onclick=closeSh;
+  bar.appendChild(cx);s.appendChild(bar);openSh();
+}
+
+var tasks=[{t:"Zkontrolovat světlo na schodišti",d:false},{t:"Domluvit revizi tepelného čerpadla",d:false},{t:"Opravit zvonek u bytu 1.3",d:true}];
+try{var sv=localStorage.getItem("sd-tasks");if(sv)tasks=JSON.parse(sv)}catch(e){}
+function saveT(){try{localStorage.setItem("sd-tasks",JSON.stringify(tasks))}catch(e){}}
+function draw(){
+  var e=$("tasks");e.innerHTML="";
+  tasks.forEach(function(x){
+    var d=el("label","t");
+    var c=document.createElement("input");c.type="checkbox";c.checked=x.d;
+    c.onchange=function(){x.d=c.checked;saveT();draw()};
+    var s=el("span","",x.t);
+    if(x.d)s.style.textDecoration="line-through";
+    d.appendChild(c);d.appendChild(s);e.appendChild(d);
+  });
+}
+$("tb").onclick=function(){
+  var v=$("ti").value.trim();if(!v)return;
+  tasks.unshift({t:v,d:false});$("ti").value="";saveT();draw();
+};
+
+function route(){
+  var n=(location.hash||"#dum").slice(1);
+  if(!$(n)||!$("n-"+n))n="dum";
+  ["dum","sklep","ukoly"].forEach(function(k){
+    $(k).classList.toggle("on",k===n);
+    $("n-"+k).classList.toggle("on",k===n);
+  });
+}
+window.addEventListener("hashchange",route);
+renderAll();draw();route();
+</script>
+</body>
+</html>
