@@ -41,7 +41,6 @@ h2{font-size:1.1rem;margin:22px 0 8px;color:#231f1c}
 .fill{height:100%;background:#4aa638;border-radius:99px}
 .leg{font-size:.82rem;color:#4a4640;margin:8px 2px 6px}
 
-/* Kreslená 2D scéna se šikmou střechou */
 .scene-wrap{
   position:relative;
   margin-top:14px;
@@ -154,7 +153,6 @@ h2{font-size:1.1rem;margin:22px 0 8px;color:#231f1c}
 .card b{display:block}
 .k{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #e3ddd0}
 .k:first-child{border-top:0}
-.t{:first-child{border-top:0}
 .t{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #e3ddd0}
 .t input{width:22px;height:22px}
 .add{display:flex;gap:8px;margin-top:10px}
@@ -179,18 +177,15 @@ nav{
 }
 nav a{flex:1;text-align:center;padding:14px 4px;color:#5c5852;text-decoration:none;font-weight:800}
 nav a.on{color:#c8462c;background:#fff3cf;box-shadow:inset 0 4px 0 #c8462c}
-
-/* Moderní překryvné okno (Bottom Sheet) */
 #sh{
   position:fixed;
   inset:0;
   z-index:100;
-  background:rgba(28,24,20,0.4);
+  background:rgba(28,24,20,0.5);
   backdrop-filter:blur(6px);
   -webkit-backdrop-filter:blur(6px);
   display:none;
-  align-items:flex-end;
-  transition: opacity 0.2s ease;
+  align-items:flex-end
 }
 #sh.on{display:flex}
 #shc{
@@ -202,22 +197,7 @@ nav a.on{color:#c8462c;background:#fff3cf;box-shadow:inset 0 4px 0 #c8462c}
   border-top:3px solid #2b2623;
   padding:20px 20px 32px;
   max-height:85vh;
-  overflow:auto;
-  box-shadow: 0 -10px 30px rgba(0,0,0,0.15);
-  transform: translateY(100%);
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-#sh.on #shc{
-  transform: translateY(0);
-}
-#shc::before{
-  content:'';
-  display:block;
-  width:40px;
-  height:5px;
-  background:#d3cbc0;
-  border-radius:99px;
-  margin:0 auto 15px;
+  overflow:auto
 }
 </style>
 </head>
